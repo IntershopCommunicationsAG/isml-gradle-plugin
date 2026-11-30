@@ -32,6 +32,7 @@ abstract class Isml2JspRunner : WorkAction<Isml2JspRunnerParameters> {
         parameters.jspEncoding.get().forEach {
             parser.addJspEncoding(it.key, it.value)
         }
+        parser.isFailOnError = parameters.failOnError.get()
 
         parser.execute()
     }

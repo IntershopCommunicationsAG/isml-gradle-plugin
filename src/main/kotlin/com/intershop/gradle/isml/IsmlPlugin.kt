@@ -169,6 +169,7 @@ open class IsmlPlugin : Plugin<Project> {
             ismltask.inputDir.set(srcSet.srcDir)
             ismltask.outputDir.set( project.layout.buildDirectory.dir("generated/isml/${srcSet.name}") )
             ismltask.encoding.set(extension.encoding)
+            ismltask.failOnError.set(extension.failOnError)
 
             ismltask.ismlClasspathfiles.from(project.configurations.named(IsmlExtension.ISMLCOMPILER_CONFIGURATION_NAME))
         }

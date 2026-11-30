@@ -83,6 +83,14 @@ open class Isml2Jsp @Inject constructor(
     val encoding: Property<String> = objectFactory.property(String::class.java)
 
     /**
+     * Fails the task if at least one ISML template cannot be compiled (see the ISML extension).
+     *
+     * @property failOnError
+     */
+    @get:Input
+    val failOnError: Property<Boolean> = objectFactory.property(Boolean::class.java)
+
+    /**
      * Classpath files for Java code generation (see ISML configuration).
      *
      * @property ismlClasspathfiles
@@ -118,6 +126,7 @@ open class Isml2Jsp @Inject constructor(
             it.inputDir.set(inputDir)
             it.encoding.set(encoding)
             it.jspEncoding.putAll(jspEncoding)
+            it.failOnError.set(failOnError)
         }
 
         workerExecutor.await()
