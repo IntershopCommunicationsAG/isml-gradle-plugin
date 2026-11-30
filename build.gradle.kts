@@ -306,7 +306,7 @@ val groovyVersion = "5.1.2"
 // (JSP_COMPILER_VERSION / ISML_COMPILER_VERSION) - they are the versions the plugin resolves at
 // runtime when a consuming project does not override them.
 val tomcatVersion = "11.0.26"
-val ismlParserVersion = "14.0.0"
+val ismlParserVersion = "14.1.0"
 
 dependencies {
     // NOTE: do NOT declare implementation(gradleApi()) / implementation(gradleKotlinDsl()) here.

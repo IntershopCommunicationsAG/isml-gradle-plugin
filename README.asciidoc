@@ -78,7 +78,7 @@ This plugin adds an extension *`isml`* to the project.
 |Property                 | Type    | Default value | Description
 |*taglibFolder*  | `File` | null | Folder with WEB-INF and TagLib configuration files.
 |*jspCompilerVersion*     |`String` | '11.0.11'      | The version of JSP compiler.
-|*ismlCompilerVersion*     |`String` | '13.0.0'      | The version of ISML compiler.
+|*ismlCompilerVersion*     |`String` | '14.1.0'      | The version of ISML compiler. It must be 14.1.0 or later.
 |*sourceSetName*      |`String` | 'main'        | Name of the Java source set, which can be used for ISML compilation.
 |*jspConfigurationName*  |`String` | 'runtimeClasspath'     | Name of the configuration, which is used for the classpath of JSP compilation.
 |*sourceCompatibility*  |`String` | '21' | This Java source compatibility is used for the compilation of java files.
@@ -86,6 +86,7 @@ This plugin adds an extension *`isml`* to the project.
 |*encoding*       |`String` | 'UTF-8'       | Template encoding. This is also used for JSP and Java compilation.
 |*enableTldScan* | `boolean` | false | TldScan of the Jsp Compiler will be enabled if this property set to true. +
 *This must be configured if you use TagLibs!*
+|*failOnError* | `boolean` | true | The ISML to JSP compilation fails if at least one ISML template cannot be compiled. All templates are compiled in either case, and the failure lists every broken template. If set to false, compilation errors are only logged.
 |===
 
 === Methods

@@ -46,9 +46,9 @@ open class IsmlExtension @Inject constructor(objectFactory: ObjectFactory, proje
         const val JSP_COMPILER_VERSION = "11.0.26"
 
         /**
-         * Default ISML compiler version.
+         * Default ISML compiler version. It must provide {@code ISML2JSP.setFailOnError(boolean)} (since 14.1.0).
          */
-        const val ISML_COMPILER_VERSION = "14.0.0"
+        const val ISML_COMPILER_VERSION = "14.1.0"
 
         /**
          * Gradle configuration for jsp compiler.
@@ -172,6 +172,16 @@ open class IsmlExtension @Inject constructor(objectFactory: ObjectFactory, proje
      */
     val enableTldScan: Property<Boolean> = objectFactory.property(Boolean::class.java)
 
+    /**
+     * Fails the ISML to JSP compilation if at least one ISML template cannot be compiled.
+     * All templates are compiled in either case, and the failure lists every broken template.
+     * If set to false, compilation errors are only logged.
+     * Default value is true.
+     *
+     * @property failOnError
+     */
+    val failOnError: Property<Boolean> = objectFactory.property(Boolean::class.java)
+
     init {
         taglibFolder.convention(projectLayout.buildDirectory.dir(ISMLTAGLIB_OUTPUTPATH))
 
@@ -188,5 +198,7 @@ open class IsmlExtension @Inject constructor(objectFactory: ObjectFactory, proje
         encoding.set(DEFAULT_FILEENCODING)
 
         enableTldScan.convention(false)
+
+        failOnError.convention(true)
     }
 }

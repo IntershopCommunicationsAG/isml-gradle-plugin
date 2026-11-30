@@ -47,4 +47,10 @@ interface Isml2JspRunnerParameters : WorkParameters {
      * Property with jsp encoding map.
      */
     val jspEncoding: MapProperty<String, String>
+
+    /**
+     * Fails the compilation if at least one ISML template cannot be compiled.
+     * @property failOnError
+     */
+    val failOnError: Property<Boolean>
 }

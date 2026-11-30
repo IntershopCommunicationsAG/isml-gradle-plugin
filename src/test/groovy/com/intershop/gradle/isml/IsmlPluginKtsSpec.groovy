@@ -19,6 +19,7 @@ import com.intershop.gradle.test.AbstractIntegrationKotlinSpec
 import spock.lang.Ignore
 import spock.lang.Unroll
 
+import static org.gradle.testkit.runner.TaskOutcome.FAILED
 import static org.gradle.testkit.runner.TaskOutcome.SUCCESS
 import static org.gradle.testkit.runner.TaskOutcome.UP_TO_DATE
 
@@ -348,6 +349,99 @@ class IsmlPluginKtsSpec extends AbstractIntegrationKotlinSpec {
 
         where:
         gradleVersion << supportedGradleVersions
+    }
+
+    def 'Test isml fails and lists all broken templates'() {
+        given:
+        copyResources('test_isml')
+        writeBrokenTemplate()
+
+        buildFile << """
+            plugins {
+                java
+                id("com.intershop.gradle.isml")
+            }
+
+            dependencies {
+                implementation(platform("org.apache.tomcat:tomcat-jasper:11.0.26"))
+                implementation(platform("org.slf4j:slf4j-api:2.0.19"))
+            }
+            repositories {
+                mavenCentral()
+                mavenLocal()
+            }
+        """.stripIndent()
+
+        settingsFile << """
+        rootProject.name="testCartridge"
+        """.stripIndent()
+
+        when:
+        def result = getPreparedGradleRunner()
+                .withArguments('isml', '-s')
+                .withGradleVersion(gradleVersion)
+                .buildAndFail()
+
+        then:
+        result.task(':isml2jspMain').outcome == FAILED
+        result.output.contains('1 of 2 ISML templates could not be compiled')
+        result.output.contains('broken.isml')
+
+        where:
+        gradleVersion << supportedGradleVersions
+    }
+
+    def 'Test isml only logs broken templates without failOnError'() {
+        given:
+        copyResources('test_isml')
+        writeBrokenTemplate()
+
+        buildFile << """
+            plugins {
+                java
+                id("com.intershop.gradle.isml")
+            }
+
+            isml {
+                failOnError = false
+            }
+
+            dependencies {
+                implementation(platform("org.apache.tomcat:tomcat-jasper:11.0.26"))
+                implementation(platform("org.slf4j:slf4j-api:2.0.19"))
+            }
+            repositories {
+                mavenCentral()
+                mavenLocal()
+            }
+        """.stripIndent()
+
+        settingsFile << """
+        rootProject.name="testCartridge"
+        """.stripIndent()
+
+        when:
+        def result = getPreparedGradleRunner()
+                .withArguments('isml', '-s')
+                .withGradleVersion(gradleVersion)
+                .build()
+
+        then:
+        result.task(':isml2jspMain').outcome == SUCCESS
+        result.output.contains('broken.isml')
+        (new File(testProjectDir, 'build/generated/isml/main/default/support/test.jsp')).exists()
+        !(new File(testProjectDir, 'build/generated/isml/main/default/support/broken.jsp')).exists()
+
+        where:
+        gradleVersion << supportedGradleVersions
+    }
+
+    /**
+     * Writes a template with a self-closing custom tag with an attribute, which the ISML lexer rejects.
+     */
+    private void writeBrokenTemplate() {
+        File brokenFile = new File(testProjectDir, 'src/main/isml/testCartridge/default/support/broken.isml')
+        brokenFile << '<ISSticky selector="body"/>\n'
     }
 
     def 'Test isml'() {
